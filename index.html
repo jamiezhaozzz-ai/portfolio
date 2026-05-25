@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赵蕙芬 · C端产品经理作品集</title>
+  <style>
+    /* ===== 基础重置 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f9f9f9;
+      --white: #ffffff;
+      --text-primary: #1a1a1a;
+      --text-secondary: #666666;
+      --text-placeholder: #aaaaaa;
+      --border: #e5e5e5;
+      --tab-active-bg: #1a1a1a;
+      --tab-active-text: #ffffff;
+      --subtab-active-bg: #f0f0f0;
+      --video-bg: #ebebeb;
+      --desc-bg: #f4f4f4;
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ===== 头部 ===== */
+    header {
+      padding: 48px 0 32px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+    }
+
+    /* ===== 主容器 ===== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ===== 主 Tab（项目方向） ===== */
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .main-tab {
+      padding: 9px 20px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .main-tab:hover { border-color: #aaa; color: var(--text-primary); }
+
+    .main-tab.active {
+      background: var(--tab-active-bg);
+      border-color: var(--tab-active-bg);
+      color: var(--tab-active-text);
+    }
+
+    /* ===== 子 Tab（下划线样式） ===== */
+    .sub-tabs {
+      display: flex;
+      gap: 0;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .sub-tab {
+      padding: 10px 20px 10px;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      margin-bottom: -1.5px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.18s, border-color 0.18s;
+    }
+
+    .sub-tab:hover { color: var(--text-primary); }
+
+    .sub-tab.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom-color: var(--text-primary);
+    }
+
+    /* ===== 面板内容 ===== */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ===== 模块标题（左侧竖线） ===== */
+    .module-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 32px 0 16px;
+      padding-left: 12px;
+      border-left: 3.5px solid var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .module-title:first-child { margin-top: 0; }
+
+    /* ===== 视频网格 ===== */
+    .video-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .video-grid.cols-1 { grid-template-columns: 1fr; }
+    .video-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .video-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    /* ===== 单个视频占位 ===== */
+    .video-item {
+      position: relative;
+      background: var(--video-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .video-item:hover { opacity: 0.85; }
+
+    /* 实际嵌入 iframe 时用这个 */
+    .video-item iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* 占位状态 */
+    .video-item .placeholder-label {
+      font-size: 13px;
+      color: var(--text-placeholder);
+      font-family: monospace;
+      letter-spacing: 0.01em;
+    }
+
+    /* ===== 文字描述区 ===== */
+    .desc-block {
+      background: var(--desc-bg);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-top: 14px;
+      min-height: 80px;
+    }
+
+    .desc-block p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 600px) {
+      header h1 { font-size: 22px; }
+      .video-grid.cols-2 { grid-template-columns: 1fr; }
+      .video-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+      .main-tab { font-size: 13px; padding: 8px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>赵蕙芬</h1>
+  <p>C端产品经理作品集</p>
+</header>
+
+<div class="container">
+
+  <!-- ===== 主 Tab ===== -->
+  <div class="main-tabs">
+    <button class="main-tab active" data-main="music">音乐类</button>
+    <button class="main-tab" data-main="iaa">IAA订阅优化</button>
+    <button class="main-tab" data-main="lyrics">提词类</button>
+  </div>
+
+  <!-- ================================================================
+       主面板：音乐类
+  ================================================================ -->
+  <div class="panel active" id="panel-music">
+
+    <!-- 子 Tab -->
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-sub="music-piano">来音钢琴/吉他</button>
+      <button class="sub-tab" data-sub="music-theory">懂音律</button>
+      <button class="sub-tab" data-sub="music-handbook">乐理手册</button>
+    </div>
+
+    <!-- 子面板：来音钢琴/吉他 -->
+    <div class="panel active" id="panel-music-piano">
+
+      <div class="module-title">娱乐模块</div>
+      <div class="video-grid cols-2">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+
+      <div class="module-title">教学模块</div>
+      <div class="video-grid cols-2">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+
+      <div class="module-title">小红书</div>
+      <div class="video-grid cols-4">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：社媒宣传视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：社媒宣传视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：社媒宣传视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：社媒宣传视频 ]</span>
+        </div>
+      </div>
+
+    </div><!-- /music-piano -->
+
+    <!-- 子面板：懂音律 -->
+    <div class="panel" id="panel-music-theory">
+      <div class="video-grid cols-2">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+      <div class="desc-block">
+        <p>在这里填写懂音律的产品描述：背景、你的核心工作、上线后的结果。</p>
+      </div>
+    </div>
+
+    <!-- 子面板：乐理手册 -->
+    <div class="panel" id="panel-music-handbook">
+      <div class="video-grid cols-1">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+      <div class="desc-block">
+        <p>在这里填写乐理手册的产品描述：背景、你的核心工作、上线后的结果。</p>
+      </div>
+    </div>
+
+  </div><!-- /panel-music -->
+
+  <!-- ================================================================
+       主面板：IAA订阅优化
+  ================================================================ -->
+  <div class="panel" id="panel-iaa">
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-sub="iaa-metronome">来音节拍器</button>
+    </div>
+
+    <div class="panel active" id="panel-iaa-metronome">
+      <div class="video-grid cols-2">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+      <div class="desc-block">
+        <p>在这里填写来音节拍器IAA订阅优化的产品描述：背景、你的核心工作、上线后的结果。</p>
+      </div>
+    </div>
+
+  </div><!-- /panel-iaa -->
+
+  <!-- ================================================================
+       主面板：提词类
+  ================================================================ -->
+  <div class="panel" id="panel-lyrics">
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-sub="lyrics-prompter">灵敏提词器</button>
+      <button class="sub-tab" data-sub="lyrics-extract">灵敏文案提取</button>
+    </div>
+
+    <div class="panel active" id="panel-lyrics-prompter">
+      <div class="video-grid cols-1">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+      <div class="desc-block">
+        <p>在这里填写灵敏提词器的产品描述：背景、你的核心工作、上线后的结果。</p>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-lyrics-extract">
+      <div class="video-grid cols-1">
+        <div class="video-item">
+          <span class="placeholder-label">[ 视频位置：功能演示视频 ]</span>
+        </div>
+      </div>
+      <div class="desc-block">
+        <p>在这里填写灵敏文案提取的产品描述：背景、你的核心工作、上线后的结果。</p>
+      </div>
+    </div>
+
+  </div><!-- /panel-lyrics -->
+
+</div><!-- /container -->
+
+<script>
+  // ===== 主 Tab 切换 =====
+  document.querySelectorAll('.main-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.main;
+
+      // 激活主 tab
+      document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      // 显示对应主面板
+      document.querySelectorAll('.container > .panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + key).classList.add('active');
+    });
+  });
+
+  // ===== 子 Tab 切换 =====
+  document.querySelectorAll('.sub-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.sub;
+
+      // 只操作同一个父面板内的 sub-tabs
+      const siblings = tab.closest('.sub-tabs').querySelectorAll('.sub-tab');
+      siblings.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      // 找出当前主面板，隐藏其内所有子面板，再显示目标
+      const mainPanel = tab.closest('.panel');
+      mainPanel.querySelectorAll(':scope > .panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + key).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
